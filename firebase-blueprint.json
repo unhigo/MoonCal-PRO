@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile information synchronized upon authentication",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 128 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt", "updatedAt"]
+    },
+    "SavedCalendar": {
+      "title": "SavedCalendar",
+      "description": "Customized lunar calendar project saved by a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 128 },
+        "year": { "type": "number" },
+        "month": { "type": "number" },
+        "rangeStart": { "type": "string", "maxLength": 32 },
+        "rangeEnd": { "type": "string", "maxLength": 32 },
+        "styleId": { "type": "string", "maxLength": 64 },
+        "layoutId": { "type": "string", "maxLength": 64 },
+        "colorTheme": { "type": "string", "maxLength": 64 },
+        "showPhaseNames": { "type": "boolean" },
+        "showIllumination": { "type": "boolean" },
+        "showTraditionalNames": { "type": "boolean" },
+        "showZodiac": { "type": "boolean" },
+        "showDayNumbers": { "type": "boolean" },
+        "showWeekdays": { "type": "boolean" },
+        "showGridLines": { "type": "boolean" },
+        "showConstellations": { "type": "boolean" },
+        "quote": { "type": "string", "maxLength": 500 },
+        "bgOpacity": { "type": "number" },
+        "customBgUrl": { "type": "string", "maxLength": 1024 },
+        "aspectRatio": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "year", "styleId", "layoutId", "createdAt", "updatedAt"]
+    },
+    "LunarNote": {
+      "title": "LunarNote",
+      "description": "Daily lunar observation note or checklist entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "dateString": { "type": "string", "maxLength": 32 },
+        "phaseIndex": { "type": "number" },
+        "illuminationPercent": { "type": "number" },
+        "noteText": { "type": "string", "maxLength": 2000 },
+        "checklist": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "dateString", "noteText", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences, default views and notification flags",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "hemisphere": { "type": "string", "enum": ["north", "south"], "maxLength": 16 },
+        "timeZone": { "type": "string", "maxLength": 64 },
+        "locationName": { "type": "string", "maxLength": 128 },
+        "isDarkMode": { "type": "boolean" },
+        "notifyFullMoon": { "type": "boolean" },
+        "notifyNewMoon": { "type": "boolean" },
+        "notifyEclipses": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "maxLength": 16 },
+        "defaultStyleId": { "type": "string", "maxLength": 64 },
+        "defaultLayoutId": { "type": "string", "maxLength": 64 },
+        "theme": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "hemisphere", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user profile records"
+    },
+    "/saved_calendars/{calendarId}": {
+      "schema": "SavedCalendar",
+      "description": "User created custom lunar calendars and artworks"
+    },
+    "/lunar_notes/{noteId}": {
+      "schema": "LunarNote",
+      "description": "Personal lunar observation logs and daily notes"
+    },
+    "/user_settings/{userId}": {
+      "schema": "UserSettings",
+      "description": "User customized settings and alerts"
+    }
+  }
+}

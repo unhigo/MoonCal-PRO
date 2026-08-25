@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid
+        && data.email is string && data.email.size() <= 256
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 128))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && (!('createdAt' in data) || data.createdAt is string)
+        && (!('updatedAt' in data) || data.updatedAt is string);
+    }
+
+    function isValidSavedCalendar(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == request.auth.uid
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 128
+        && data.year is number && data.year >= 1900 && data.year <= 3000
+        && (!('month' in data) || (data.month is number && data.month >= 0 && data.month <= 12))
+        && (!('rangeStart' in data) || (data.rangeStart is string && data.rangeStart.size() <= 32))
+        && (!('rangeEnd' in data) || (data.rangeEnd is string && data.rangeEnd.size() <= 32))
+        && data.styleId is string && data.styleId.size() <= 64
+        && data.layoutId is string && data.layoutId.size() <= 64
+        && (!('colorTheme' in data) || (data.colorTheme is string && data.colorTheme.size() <= 64))
+        && (!('showPhaseNames' in data) || data.showPhaseNames is bool)
+        && (!('showIllumination' in data) || data.showIllumination is bool)
+        && (!('showTraditionalNames' in data) || data.showTraditionalNames is bool)
+        && (!('showZodiac' in data) || data.showZodiac is bool)
+        && (!('showDayNumbers' in data) || data.showDayNumbers is bool)
+        && (!('showWeekdays' in data) || data.showWeekdays is bool)
+        && (!('showGridLines' in data) || data.showGridLines is bool)
+        && (!('showConstellations' in data) || data.showConstellations is bool)
+        && (!('quote' in data) || (data.quote is string && data.quote.size() <= 500))
+        && (!('bgOpacity' in data) || data.bgOpacity is number)
+        && (!('customBgUrl' in data) || (data.customBgUrl is string && data.customBgUrl.size() <= 1024))
+        && (!('aspectRatio' in data) || (data.aspectRatio is string && data.aspectRatio.size() <= 16))
+        && (!('createdAt' in data) || data.createdAt is string)
+        && (!('updatedAt' in data) || data.updatedAt is string);
+    }
+
+    function isValidLunarNote(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == request.auth.uid
+        && data.dateString is string && data.dateString.size() <= 32
+        && data.noteText is string && data.noteText.size() <= 2000
+        && (!('phaseIndex' in data) || (data.phaseIndex is number && data.phaseIndex >= 0 && data.phaseIndex <= 7))
+        && (!('illuminationPercent' in data) || (data.illuminationPercent is number && data.illuminationPercent >= 0 && data.illuminationPercent <= 100))
+        && (!('checklist' in data) || (data.checklist is list && data.checklist.size() <= 50))
+        && (!('createdAt' in data) || data.createdAt is string)
+        && (!('updatedAt' in data) || data.updatedAt is string);
+    }
+
+    function isValidUserSettings(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.hemisphere in ['north', 'south']
+        && (!('timeZone' in data) || (data.timeZone is string && data.timeZone.size() <= 64))
+        && (!('locationName' in data) || (data.locationName is string && data.locationName.size() <= 128))
+        && (!('isDarkMode' in data) || data.isDarkMode is bool)
+        && (!('notifyFullMoon' in data) || data.notifyFullMoon is bool)
+        && (!('notifyNewMoon' in data) || data.notifyNewMoon is bool)
+        && (!('notifyEclipses' in data) || data.notifyEclipses is bool)
+        && (!('preferredLanguage' in data) || (data.preferredLanguage is string && data.preferredLanguage.size() <= 16))
+        && (!('defaultStyleId' in data) || (data.defaultStyleId is string && data.defaultStyleId.size() <= 64))
+        && (!('defaultLayoutId' in data) || (data.defaultLayoutId is string && data.defaultLayoutId.size() <= 64))
+        && (!('theme' in data) || (data.theme is string && data.theme.size() <= 32))
+        && (!('updatedAt' in data) || data.updatedAt is string);
+    }
+
+    // Collection match rules
+
+    // 1. User Profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidUserProfile(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isOwner(userId);
+    }
+
+    // 2. Saved Lunar Calendars
+    match /saved_calendars/{calendarId} {
+      allow get: if isSignedIn() && isValidId(calendarId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(calendarId) && incoming().userId == request.auth.uid && isValidSavedCalendar(incoming());
+      allow update: if isSignedIn() && isValidId(calendarId) && existing().userId == request.auth.uid && incoming().userId == existing().userId && isValidSavedCalendar(incoming());
+      allow delete: if isSignedIn() && isValidId(calendarId) && existing().userId == request.auth.uid;
+    }
+
+    // 3. Lunar Observation Notes
+    match /lunar_notes/{noteId} {
+      allow get: if isSignedIn() && isValidId(noteId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(noteId) && incoming().userId == request.auth.uid && isValidLunarNote(incoming());
+      allow update: if isSignedIn() && isValidId(noteId) && existing().userId == request.auth.uid && incoming().userId == existing().userId && isValidLunarNote(incoming());
+      allow delete: if isSignedIn() && isValidId(noteId) && existing().userId == request.auth.uid;
+    }
+
+    // 4. User Settings
+    match /user_settings/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(userId) && isValidUserSettings(incoming());
+      allow update: if isOwner(userId) && incoming().userId == existing().userId && isValidUserSettings(incoming());
+      allow delete: if isOwner(userId);
+    }
+  }
+}

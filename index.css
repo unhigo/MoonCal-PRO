@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+@layer base {
+  :root {
+    --bg-space: #050505;
+    --card-space: #0e0e0e;
+    --card-border: #1a1a1a;
+    --text-pure: #ffffff;
+    --text-sub: #a0a0a0;
+    --accent-red: #ff0033;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Geist', 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+}
+
+/* Deep Space Stardust Background Pattern */
+.bg-deep-space {
+  background-color: #050505;
+  background-image: 
+    radial-gradient(1px 1px at 25px 30px, rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 80px 120px, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0)),
+    radial-gradient(1.5px 1.5px at 150px 70px, rgba(255, 255, 255, 0.65), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 220px 190px, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0)),
+    radial-gradient(2px 2px at 310px 140px, rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 420px 280px, rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0)),
+    radial-gradient(1.5px 1.5px at 530px 90px, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 640px 220px, rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 750px 360px, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0)),
+    radial-gradient(2px 2px at 880px 180px, rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 990px 410px, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0)),
+    radial-gradient(1.5px 1.5px at 1120px 80px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 1260px 290px, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 1380px 160px, rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0));
+  background-size: 550px 550px;
+}
+
+/* Subtle glowing cosmic focal points */
+.space-card {
+  background-color: #0c0c0c;
+  border: 1px solid #1a1a1a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.space-card:hover {
+  border-color: #282828;
+}
+
+.space-card-focus {
+  background-color: #0e0e0e;
+  border: 1px solid #222222;
+}
+
+/* Red accent indicators */
+.accent-red-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #ff0033;
+  border-radius: 9999px;
+  box-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
+}
+
+.accent-red-badge {
+  background-color: rgba(255, 0, 51, 0.12);
+  border: 1px solid rgba(255, 0, 51, 0.35);
+  color: #ff3355;
+}
+
+/* Custom Minimalist Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
+
+/* Hide scrollbar for clean horizontal carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Slow Light Glow & Shimmer Border (Non-rotating) */
+@keyframes slowBorderPulse {
+  0%, 100% {
+    opacity: 0.35;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.08), inset 0 0 15px rgba(255, 255, 255, 0.03);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: 0 0 35px rgba(255, 255, 255, 0.18), 0 0 20px rgba(255, 0, 51, 0.15), inset 0 0 20px rgba(255, 255, 255, 0.06);
+  }
+}
+
+.modal-glow-border {
+  position: relative;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), 0 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.modal-glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 0, 51, 0.4) 50%,
+    rgba(255, 255, 255, 0.08) 75%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: slowBorderPulse 5s ease-in-out infinite;
+  z-index: 2;
+}
+
+.modal-glow-border::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at top center,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 0, 51, 0.15) 35%,
+    transparent 70%
+  );
+  pointer-events: none;
+  animation: slowBorderPulse 5s ease-in-out infinite;
+  z-index: 0;
+}
+
+/* ==========================================================================
+   Overlay Menu Typography & Creative Agency Hover Effects
+   ========================================================================== */
+
+.font-display-menu {
+  font-family: 'Syne', 'Plus Jakarta Sans', 'Montserrat', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-body-overlay {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+}
+
+/* Big Display Links Clamp Scale */
+.text-menu-display {
+  font-size: clamp(2.35rem, 5.2vw, 4.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* Interactive Group Hover (Dim inactive links + Text Stroke Outlines) */
+.menu-nav-group:hover .menu-nav-item:not(:hover) .menu-nav-label {
+  opacity: 0.28;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+  color: transparent;
+  transform: translateX(0);
+}
+
+.menu-nav-group:hover .menu-nav-item:not(:hover) .menu-nav-num {
+  opacity: 0.2;
+}
+
+/* Active / Hovered link glow and crisp solid reveal */
+.menu-nav-item:hover .menu-nav-label {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  -webkit-text-stroke: 0px transparent !important;
+  transform: translateX(12px);
+  text-shadow: 0 0 30px rgba(255, 255, 255, 0.45);
+}
+
+.menu-nav-item:hover .menu-nav-num {
+  opacity: 1 !important;
+  color: #ff0033 !important;
+}
+
+/* Stroke effect for outline titles */
+.text-stroke-subtle {
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.6);
+  color: transparent;
+}
+
+/* Mobile & Touch Optimizations */
+@layer utilities {
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+  .touch-pan-x {
+    touch-action: pan-x;
+  }
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .safe-pb {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+  }
+  .safe-pt {
+    padding-top: max(1rem, env(safe-area-inset-top, 1rem));
+  }
+  .momentum-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+
