@@ -1,0 +1,6 @@
+{
+  "name": "LunaCal - Calendario Lunar & Diseñador de Pósters",
+  "description": "Calculadora astronómica de fases lunares, visor mensual/anual/diario y generador de pósters y calendarios personalizados con exportación en PDF, SVG, PNG 8K y estilos visuales prémium.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
